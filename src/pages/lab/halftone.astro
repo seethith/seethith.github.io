@@ -1,0 +1,21 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import HalftoneLab from '../../components/HalftoneLab';
+import { profile } from '../../data/site';
+---
+<Layout
+  title={`漫画网点与版画转换器 · ${profile.name}`}
+  description="纯前端实时将任意图片或二次元插画转换为 45° 日式漫画网点、Atkinson 复古抖动、Bayer 网纹与高反差木刻版画。"
+>
+  <section class="lab-page halftone-page">
+    <div class="halftone-page-head">
+      <a href="/#playground" class="lab-back mono">← 返回展陈</a>
+      <span class="mono halftone-edition">PRINTMAKING STUDIO · CLIENT-SIDE CANVAS</span>
+    </div>
+    <div class="lab-heading halftone-heading">
+      <h1><span data-route-title="halftone">漫画网点与版画转换器</span><i class="halftone-period">.</i></h1>
+      <p>拖入任意二次元截图或照片（也支持直接 ⌘V 粘贴），实时转换为 45° 日式网点、1-bit 抖动或宣纸木刻版画并导出高清 PNG。</p>
+    </div>
+    <HalftoneLab client:load />
+  </section>
+</Layout>

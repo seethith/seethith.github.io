@@ -49,6 +49,11 @@ export function initMascot(mascot: HTMLElement) {
   let stageObserver: IntersectionObserver | undefined;
   let pageReady = false;
   let switchingPage = false;
+  let lastTheme = document.documentElement.dataset.theme;
+  let lastWallpaper = document.documentElement.dataset.wallpaper;
+  let lastCustomAccent = document.documentElement.dataset.customAccent;
+  let lastPlaying = false;
+  let lastTrackTitle = '';
   const enabled = () => document.documentElement.dataset.mascot === 'on';
   const onStage = () => !!slot && stageInView && stageViewport.matches && !dialog.open && !switchingPage;
   const visible = () => pageReady && enabled() && (onStage() || dialog.open) && !document.hidden && !switchingPage;
@@ -117,6 +122,15 @@ export function initMascot(mascot: HTMLElement) {
     mascot.dataset.paused = String(!visible() || reducedMotion.matches);
   }
 
+  function say(text: string, animate = false, duration = 3600) {
+    if (!visible() || !renderer) return;
+    dismissBubble();
+    bubble.textContent = text;
+    bubble.hidden = false;
+    if (animate && !reducedMotion.matches) renderer.greet();
+    timer = setTimeout(dismissBubble, duration);
+  }
+
   function greet() {
     dismissBubble();
     bubble.textContent = greetings[greeting++ % greetings.length] ?? '你好呀。';
@@ -171,7 +185,54 @@ export function initMascot(mascot: HTMLElement) {
     renderer?.setActive(false, reducedMotion.matches);
   });
   document.addEventListener('astro:after-swap', () => { switchingPage = false; findStage(); });
-  window.addEventListener('appearancechange', sync);
+  window.addEventListener('appearancechange', () => {
+    sync();
+    const nextTheme = document.documentElement.dataset.theme;
+    const nextWallpaper = document.documentElement.dataset.wallpaper;
+    const nextCustomAccent = document.documentElement.dataset.customAccent;
+    if (pageReady && visible() && renderer) {
+      if (nextCustomAccent && nextCustomAccent !== lastCustomAccent) {
+        say('换上了新的主题色，眼光不错哦。', true, 3600);
+      } else if (nextTheme && nextTheme !== lastTheme) {
+        say(nextTheme === 'dark' ? '夜色降临了，开盏小灯吧。' : '天亮啦，空气清透起来了。', false, 3600);
+      } else if (nextWallpaper && nextWallpaper !== lastWallpaper) {
+        const line = nextWallpaper === 'ink' ? '黑白线条的世界，我也安静下来了。'
+          : nextWallpaper === 'glow' ? '柔光渐变很舒服呢。'
+          : '界面变得好清爽呀。';
+        say(line, false, 3400);
+      }
+    }
+    lastTheme = nextTheme;
+    lastWallpaper = nextWallpaper;
+    lastCustomAccent = nextCustomAccent;
+  });
+  window.addEventListener('musicchange', event => {
+    if (!(event instanceof CustomEvent) || !event.detail) return;
+    const { title, playing } = event.detail as { title?: string; playing?: boolean };
+    const isPlaying = Boolean(playing);
+    const trackTitle = title ?? '';
+    if (pageReady && visible() && renderer && isPlaying && (!lastPlaying || trackTitle !== lastTrackTitle)) {
+      if (trackTitle) say(`正在听《${trackTitle}》呢 ♪`, false, 3600);
+    }
+    lastPlaying = isPlaying;
+    lastTrackTitle = trackTitle;
+  });
+  window.addEventListener('sakura-burst', () => {
+    say('哇，起风了——是樱花雨！', true, 4200);
+  });
+  window.addEventListener('skychange', event => {
+    if (!(event instanceof CustomEvent) || !event.detail) return;
+    const sky = event.detail.sky as string;
+    const lines: Record<string, string> = {
+      dawn: '清晨的海风好凉爽呢。',
+      day: '午后的光线很通透，适合慢慢写点什么。',
+      dusk: '逢魔时刻到了，天边最温柔的颜色。',
+      night: '夜深了，连海浪都安静下来了。',
+      auto: '已经恢复跟随现在的真实时间啦。',
+    };
+    const line = lines[sky];
+    if (line) say(line, sky === 'dusk', 3600);
+  });
   document.addEventListener('visibilitychange', sync);
   stageViewport.addEventListener('change', findStage);
   reducedMotion.addEventListener('change', sync);

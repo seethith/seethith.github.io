@@ -31,9 +31,13 @@ document.addEventListener('astro:before-preparation', event => {
     clearNames();
     // The router replaces <html> attributes. Carry current preferences across
     // before capture, so a dark page never flashes the default light theme.
-    for (const key of ['mode', 'theme', 'accent', 'wallpaper', 'sakura', 'mascot', 'appearanceReady']) {
+    for (const key of ['mode', 'theme', 'accent', 'wallpaper', 'sakura', 'mascot', 'sound', 'sky', 'appearanceReady', 'customAccent']) {
       const value = document.documentElement.dataset[key];
       if (value !== undefined) e.newDocument.documentElement.dataset[key] = value;
+    }
+    for (const prop of ['--accent', '--accent-rgb', '--on-accent']) {
+      const val = document.documentElement.style.getPropertyValue(prop);
+      if (val) e.newDocument.documentElement.style.setProperty(prop, val);
     }
     if (!supports() || from === to) return;
     document.documentElement.dataset.routeMoving = '';

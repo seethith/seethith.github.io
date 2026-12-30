@@ -28,21 +28,8 @@
 .experiment-caption { display:flex; align-items:center; justify-content:space-between; gap:12px; }
 .experiment-edition { color:var(--muted); }
 
-/* Keep both color treatments mounted so the existing appearance crossfade stays continuous. */
-.wallpaper-dusk { background-image:url('/images/wallpapers/dusk.webp'); background-position:58% center; }
-.wallpaper-dusk::before,.wallpaper-dusk::after { content:''; position:absolute; inset:0; transition:opacity .55s ease; }
-.wallpaper-dusk::before {
-  background:linear-gradient(90deg,#f5f3eef2 0%,#f5f3eed4 35%,#f5f3ee70 75%,#f5f3ee45),linear-gradient(180deg,#f5f3ee15 35%,#f5f3eeb5);
-}
-.wallpaper-dusk::after {
-  background:linear-gradient(90deg,#121621ed 0%,#121621cc 35%,#12162158 78%,#12162145),linear-gradient(180deg,#12162138 0%,transparent 45%,#121621ac);
-  opacity:0;
-}
-:root[data-theme='dark'] .wallpaper-dusk::before { opacity:0; }
-:root[data-theme='dark'] .wallpaper-dusk::after { opacity:1; }
-:root[data-wallpaper='dusk'] .wallpaper-dusk { opacity:1; }
-.wallpaper-sample-dusk { background:#7286a8 url('/images/wallpapers/dusk-thumb.webp') center 45%/cover; }
-.wallpaper-options { grid-template-columns:repeat(2,minmax(0,1fr)); }
+/* Wallpaper dusk assets removed; ink and glow scenes remain active. */
+.wallpaper-options { grid-template-columns:repeat(3,minmax(0,1fr)); }
 .wallpaper-sample { height:48px; }
 body { position:relative; min-height:100dvh; }
 .page-atmosphere-wash {
@@ -119,9 +106,6 @@ body { position:relative; min-height:100dvh; }
   .hero-greeting { font-size:25px; }
   .hero-name { letter-spacing:-.075em; }
   .hero-overline { font-size:9px; }
-  .wallpaper-dusk { background-image:url('/images/wallpapers/dusk-small.webp'); background-position:68% center; }
-  .wallpaper-dusk::before { background:linear-gradient(180deg,#f5f3eed6,#f5f3ee9c 45%,#f5f3eec9); }
-  .wallpaper-dusk::after { background:linear-gradient(180deg,#121621d1,#12162189 45%,#121621c4); }
   .page-atmosphere-wash { background:linear-gradient(180deg,transparent 450px,color-mix(in srgb,var(--paper) 80%,transparent) 950px,var(--paper) 1300px); }
   .experiment-edition { font-size:8px; letter-spacing:.7px; }
   .project-card { padding:10px; }

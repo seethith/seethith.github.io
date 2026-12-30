@@ -1,13 +1,202 @@
 ---
-import { collectedLinks } from '../data/site';
+import { collectedLinks, colophonItems, profile } from '../data/site';
 ---
-<section id="links" class="links-section" aria-labelledby="links-title">
-  <div class="section-heading" data-reveal><h2 id="links-title"><span class="chapter-marker" aria-hidden="true"></span>链接</h2></div>
-  <div class="links-grid">
-    {collectedLinks.map((link, index) => <a class="directory-card" href={link.url} target="_blank" rel="noopener noreferrer" data-reveal data-delay={index * 70}>
-      <span class="directory-icon" aria-hidden="true">{index === 0 ? <svg viewBox="0 0 24 24"><path d="M9 19c-4 1-4-2-6-2m12 5v-4a3.5 3.5 0 0 0-1-3c3-.3 6-1.5 6-6a4.7 4.7 0 0 0-1-3.3A4.3 4.3 0 0 0 19 2s-1 0-3 1.5a12 12 0 0 0-7 0C7 2 6 2 6 2a4.3 4.3 0 0 0 0 3.7A4.7 4.7 0 0 0 5 9c0 4.5 3 5.7 6 6a3.5 3.5 0 0 0-1 3v4" /></svg> : <svg viewBox="0 0 24 24"><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-3-15-2 18" /></svg>}</span>
-      <div class="directory-copy"><h3>{link.title}</h3><p>{link.description}</p></div>
-      <span class="directory-status" aria-hidden="true">↗</span>
-    </a>)}
+<section id="links" class="links-section f-directory-section" aria-labelledby="links-title" data-exlibris-section>
+  <div class="f-directory-head mono" data-reveal>
+    <h2 id="links-title" class="f-directory-label">INDEX · 目录与外链</h2>
+    <span>EX LIBRIS · 04 ENTRIES</span>
   </div>
+
+  <div class="f-directory-stage">
+    <ul class="f-index-list" data-float-index>
+      <li
+        data-ex-id="github"
+        data-ex-code="EX LIBRIS // 01"
+        data-ex-title="@seethith"
+        data-ex-desc="开源项目、交互小工具与日常代码实验的长期存档。"
+        data-ex-foot="github.com/seethith ↗"
+        data-reveal
+      >
+        <a href={collectedLinks[0]!.url} target="_blank" rel="noopener noreferrer">
+          <span class="f-idx-n mono">01</span>
+          <span class="f-idx-t">{collectedLinks[0]!.title}</span>
+          <span class="f-idx-m mono">PROJECTS &amp; CODE ↗</span>
+        </a>
+      </li>
+
+      <li
+        data-ex-id="source"
+        data-ex-code="EX LIBRIS // 02"
+        data-ex-title="seethith.github.io"
+        data-ex-desc="暗室赏画与宣纸版画双境个人主页的完整前端源码。"
+        data-ex-foot="ASTRO · REACT · LIVE2D ↗"
+        data-reveal
+        data-delay="50"
+      >
+        <a href={collectedLinks[1]!.url} target="_blank" rel="noopener noreferrer">
+          <span class="f-idx-n mono">02</span>
+          <span class="f-idx-t">{collectedLinks[1]!.title}</span>
+          <span class="f-idx-m mono">OPEN SOURCE ↗</span>
+        </a>
+      </li>
+
+      <li
+        data-ex-id="articles"
+        data-ex-code="EX LIBRIS // 03"
+        data-ex-title="草稿与随笔"
+        data-ex-desc="界面审美拆解、小工具设计笔记与慢慢整理中的文字。"
+        data-ex-foot="/articles/ ↗"
+        data-reveal
+        data-delay="100"
+      >
+        <a href="/articles/">
+          <span class="f-idx-n mono">03</span>
+          <span class="f-idx-t">文章与草稿</span>
+          <span class="f-idx-m mono">WRITING · ARCHIVE ↗</span>
+        </a>
+      </li>
+
+      <li
+        data-ex-id="colophon"
+        data-ex-code="EX LIBRIS // 04"
+        data-ex-title="奥付 · TYPE & CRAFT"
+        data-ex-desc="Cormorant × Shippori 混排字形、音频合成与开源致谢。"
+        data-ex-foot="OPEN COLOPHON ✦"
+        data-reveal
+        data-delay="150"
+      >
+        <button type="button" data-colophon-open>
+          <span class="f-idx-n mono">04</span>
+          <span class="f-idx-t">Colophon · 关于本站</span>
+          <span class="f-idx-m mono">FONTS &amp; CREDITS ✦</span>
+        </button>
+      </li>
+    </ul>
+
+    <!-- Right-Rail Ex Libris Double-Layer Specimen Card (Y-axis tracking, never obscures titles) -->
+    <aside class="exlibris-card" data-exlibris-card aria-hidden="true">
+      <div class="exlibris-art">
+        <!-- Plate 1: GitHub Contribution Constellation Matrix -->
+        <svg class="exlibris-svg" data-exlibris-plate="github" data-active="true" viewBox="0 0 220 124" fill="none">
+          <g stroke="currentColor" stroke-opacity=".22" stroke-width=".9">
+            <rect x="20" y="22" width="12" height="12" /><rect x="38" y="22" width="12" height="12" /><rect x="56" y="22" width="12" height="12" /><rect x="74" y="22" width="12" height="12" /><rect x="92" y="22" width="12" height="12" /><rect x="110" y="22" width="12" height="12" /><rect x="128" y="22" width="12" height="12" /><rect x="146" y="22" width="12" height="12" /><rect x="164" y="22" width="12" height="12" /><rect x="182" y="22" width="12" height="12" />
+            <rect x="20" y="40" width="12" height="12" /><rect x="38" y="40" width="12" height="12" /><rect x="56" y="40" width="12" height="12" /><rect x="74" y="40" width="12" height="12" /><rect x="92" y="40" width="12" height="12" /><rect x="110" y="40" width="12" height="12" /><rect x="128" y="40" width="12" height="12" /><rect x="146" y="40" width="12" height="12" /><rect x="164" y="40" width="12" height="12" /><rect x="182" y="40" width="12" height="12" />
+            <rect x="20" y="58" width="12" height="12" /><rect x="38" y="58" width="12" height="12" /><rect x="56" y="58" width="12" height="12" /><rect x="74" y="58" width="12" height="12" /><rect x="92" y="58" width="12" height="12" /><rect x="110" y="58" width="12" height="12" /><rect x="128" y="58" width="12" height="12" /><rect x="146" y="58" width="12" height="12" /><rect x="164" y="58" width="12" height="12" /><rect x="182" y="58" width="12" height="12" />
+            <rect x="20" y="76" width="12" height="12" /><rect x="38" y="76" width="12" height="12" /><rect x="56" y="76" width="12" height="12" /><rect x="74" y="76" width="12" height="12" /><rect x="92" y="76" width="12" height="12" /><rect x="110" y="76" width="12" height="12" /><rect x="128" y="76" width="12" height="12" /><rect x="146" y="76" width="12" height="12" /><rect x="164" y="76" width="12" height="12" /><rect x="182" y="76" width="12" height="12" />
+            <rect x="20" y="94" width="12" height="12" /><rect x="38" y="94" width="12" height="12" /><rect x="56" y="94" width="12" height="12" /><rect x="74" y="94" width="12" height="12" /><rect x="92" y="94" width="12" height="12" /><rect x="110" y="94" width="12" height="12" /><rect x="128" y="94" width="12" height="12" /><rect x="146" y="94" width="12" height="12" /><rect x="164" y="94" width="12" height="12" /><rect x="182" y="94" width="12" height="12" />
+          </g>
+          <g class="ex-accent-fill">
+            <rect x="56" y="40" width="12" height="12" fill-opacity=".45" />
+            <rect x="74" y="58" width="12" height="12" fill-opacity=".85" />
+            <rect x="92" y="40" width="12" height="12" fill-opacity=".35" />
+            <rect x="110" y="58" width="12" height="12" fill-opacity=".65" />
+            <rect x="128" y="40" width="12" height="12" fill-opacity=".95" />
+            <rect x="146" y="76" width="12" height="12" fill-opacity=".55" />
+            <rect x="164" y="58" width="12" height="12" fill-opacity=".9" />
+            <rect x="182" y="40" width="12" height="12" fill-opacity=".4" />
+          </g>
+          <path class="ex-accent-stroke" d="M62 46 L80 64 L134 46 L170 64" stroke-width=".9" stroke-dasharray="2 3" opacity=".7" />
+        </svg>
+
+        <!-- Plate 2: Dual-World Architectural Wireframe Blueprint -->
+        <svg class="exlibris-svg" data-exlibris-plate="source" viewBox="0 0 220 124" fill="none">
+          <rect x="24" y="16" width="172" height="92" stroke="currentColor" stroke-opacity=".35" stroke-width="1" />
+          <line x1="24" y1="30" x2="196" y2="30" stroke="currentColor" stroke-opacity=".22" stroke-width="1" />
+          <circle cx="34" cy="23" r="2" fill="currentColor" fill-opacity=".4" />
+          <line x1="158" y1="23" x2="188" y2="23" class="ex-accent-stroke" stroke-width="1.2" />
+          <rect x="34" y="38" width="76" height="40" stroke="currentColor" stroke-opacity=".26" stroke-width=".9" />
+          <rect x="118" y="38" width="68" height="40" class="ex-accent-stroke" stroke-width="1" stroke-opacity=".8" />
+          <path d="M126 68 Q144 48 158 58 T178 46" class="ex-accent-stroke" stroke-width="1" />
+          <line x1="34" y1="88" x2="186" y2="88" stroke="currentColor" stroke-opacity=".24" stroke-width=".9" />
+          <line x1="34" y1="98" x2="132" y2="98" stroke="currentColor" stroke-opacity=".18" stroke-width=".9" />
+          <path d="M18 16h4M20 14v4M198 108h4M200 106v4" class="ex-accent-stroke" stroke-width="1" />
+        </svg>
+
+        <!-- Plate 3: Japanese Genko Yoshi Manuscript Grid (原稿用紙) -->
+        <svg class="exlibris-svg" data-exlibris-plate="articles" viewBox="0 0 220 124" fill="none">
+          <rect x="30" y="16" width="160" height="92" stroke="currentColor" stroke-opacity=".3" stroke-width="1" />
+          <g stroke="currentColor" stroke-opacity=".18" stroke-width=".8">
+            <line x1="56" y1="16" x2="56" y2="108" /><line x1="82" y1="16" x2="82" y2="108" />
+            <line x1="108" y1="16" x2="108" y2="108" /><line x1="134" y1="16" x2="134" y2="108" />
+            <line x1="160" y1="16" x2="160" y2="108" />
+            <line x1="30" y1="39" x2="190" y2="39" /><line x1="30" y1="62" x2="190" y2="62" />
+            <line x1="30" y1="85" x2="190" y2="85" />
+          </g>
+          <g stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" stroke-linecap="round">
+            <line x1="175" y1="24" x2="175" y2="34" /><line x1="175" y1="45" x2="175" y2="56" />
+            <line x1="175" y1="68" x2="175" y2="79" />
+            <line x1="147" y1="24" x2="147" y2="34" /><line x1="147" y1="45" x2="147" y2="56" />
+          </g>
+          <circle cx="121" cy="50" r="6" class="ex-accent-stroke" stroke-width="1.2" />
+          <line x1="121" y1="66" x2="121" y2="96" class="ex-accent-stroke" stroke-width="1.2" stroke-dasharray="2 3" />
+        </svg>
+
+        <!-- Plate 4: Typography Specimen Aa / 永 + Hanko Seal -->
+        <div class="exlibris-type-plate" data-exlibris-plate="colophon">
+          <span class="ex-specimen-en">Aa</span>
+          <span class="ex-specimen-zh">永</span>
+          <span class="ex-specimen-seal">印</span>
+        </div>
+      </div>
+
+      <div class="exlibris-meta">
+        <span class="exlibris-code mono" data-exlibris-code>EX LIBRIS // 01</span>
+        <strong class="exlibris-title" data-exlibris-title>@seethith</strong>
+        <p class="exlibris-desc" data-exlibris-desc>开源项目、交互小工具与日常代码实验的长期存档。</p>
+        <span class="exlibris-foot mono" data-exlibris-foot>github.com/seethith ↗</span>
+      </div>
+    </aside>
+  </div>
+
+  <dialog class="colophon-dialog" data-colophon-dialog aria-labelledby="colophon-title">
+    <div class="colophon-head">
+      <div>
+        <span class="colophon-kicker mono">COLOPHON · {profile.name.toUpperCase()}</span>
+        <h3 id="colophon-title" class="colophon-heading">关于本站</h3>
+      </div>
+      <button type="button" class="colophon-close" data-colophon-close aria-label="关闭关于本站">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6" /></svg>
+      </button>
+    </div>
+    <p class="colophon-lead">双境个人数字画册：深色为暗室微光赏画，浅色为暖白宣纸版画；以黑白二次元线稿为魂，安放小工具、音乐与文字。</p>
+    <dl class="colophon-list">
+      {colophonItems.map(item => (
+        <div class="colophon-row">
+          <dt>{item.label}</dt>
+          <dd>{item.value}</dd>
+        </div>
+      ))}
+    </dl>
+    <div class="colophon-credits">
+      <span class="mono">CREDITS</span>
+      <div class="colophon-credit-links">
+        <a href="/fonts/Manrope-OFL.txt" target="_blank" rel="noopener">Manrope OFL ↗</a>
+        <a href="/live2d/NOTICE.txt" target="_blank" rel="noopener">Live2D Hiyori 授权 ↗</a>
+      </div>
+    </div>
+  </dialog>
 </section>
+
+<script>
+  let cleanColophon: (() => void) | undefined;
+  function initColophon() {
+    cleanColophon?.();
+    const trigger = document.querySelector<HTMLButtonElement>('[data-colophon-open]');
+    const dialog = document.querySelector<HTMLDialogElement>('[data-colophon-dialog]');
+    const closeBtn = dialog?.querySelector<HTMLButtonElement>('[data-colophon-close]');
+    if (!dialog) return;
+    const open = () => { if (!dialog.open) dialog.showModal(); };
+    const close = () => { if (dialog.open) dialog.close(); };
+    const onBackdrop = (event: MouseEvent) => { if (event.target === dialog) close(); };
+    trigger?.addEventListener('click', open);
+    closeBtn?.addEventListener('click', close);
+    dialog.addEventListener('click', onBackdrop);
+    cleanColophon = () => {
+      trigger?.removeEventListener('click', open);
+      closeBtn?.removeEventListener('click', close);
+      dialog.removeEventListener('click', onBackdrop);
+    };
+  }
+  initColophon();
+  document.addEventListener('astro:page-load', initColophon);
+</script>

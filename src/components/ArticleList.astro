@@ -13,5 +13,12 @@ const { articles } = Astro.props;
     </a></li>)}
   </ul>
 ) : (
-  <p class="articles-empty" data-reveal>还没有文章，慢慢写。</p>
+  <div class="articles-empty draft-sheet" data-reveal>
+    <div class="draft-sheet-head">
+      <span class="draft-badge mono">DRAFT SHEET</span>
+      <span class="draft-sheet-meta mono">00 · 待落笔</span>
+    </div>
+    <p class="draft-sheet-title">还没有公开发布的文章，灵感正在草稿笺里慢慢整理。</p>
+    <p class="draft-sheet-note">写完第一篇会第一时间放在这里，也会同步出现在全部文章索引里。</p>
+  </div>
 )}

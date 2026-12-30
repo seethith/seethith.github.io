@@ -1,44 +1,270 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import PalettePlay from '../components/PalettePlay';
+import RippleField from '../components/RippleField';
 import Elsewhere from '../components/Elsewhere.astro';
 import ArticleList from '../components/ArticleList.astro';
-import { profile, xiangqi } from '../data/site';
+import { profile, xiangqi, nowStatus } from '../data/site';
+import { musicTracks } from '../data/music';
 import { getArticles } from '../lib/articles';
 const articles = await getArticles();
+const firstTrack = musicTracks[0]?.title ?? '我的歌单';
 ---
 <Layout>
-  <section class="hero stage-hero" aria-labelledby="hero-title">
-    <div class="stage-title-position">
-      <h1 id="hero-title" class="stage-title" data-reveal><span class="hero-name">{profile.name}<span class="blue-period">.</span></span></h1>
+  <!-- 0.8s Cinema Curtain Opening (plays once per tab session) -->
+  <div class="flagship-curtain" data-flagship-curtain aria-hidden="true">
+    <div class="flagship-curtain-inner">
+      <span class="flagship-curtain-word">{profile.name}<i>.</i></span>
+      <span class="flagship-curtain-line"></span>
     </div>
-    <div class="stage-mascot-slot" aria-label="首屏看板娘"></div>
-  </section>
+  </div>
+  <script is:inline>
+    (() => {
+      try {
+        const el = document.querySelector('[data-flagship-curtain]');
+        if (!el) return;
+        if (sessionStorage.getItem('buluku-opened') || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          el.remove();
+        } else {
+          sessionStorage.setItem('buluku-opened', '1');
+          el.addEventListener('animationend', () => el.remove(), { once: true });
+        }
+      } catch {}
+    })();
+  </script>
 
-  <section id="playground" class="playground-section" aria-labelledby="playground-title">
-    <div class="section-heading" data-reveal><h2 id="playground-title"><span class="chapter-marker" aria-hidden="true"></span>小工具</h2><span class="section-caption">动手玩一下。</span></div>
-    <div class="project-grid">
-      <a class="project-card chess-project" href={xiangqi.url} target="_blank" rel="noopener noreferrer" aria-label="打开象棋工具（新标签页）" data-reveal data-surface>
-        <div class="chess-thumbnail" aria-hidden="true">
-          <svg class="chess-board" viewBox="0 0 260 168" fill="none"><path d="M34 20H226M34 52H226M34 84H226M34 116H226M34 148H226M34 20V148M66 20V148M98 20V148M130 20V148M162 20V148M194 20V148M226 20V148M98 20L162 84M162 20L98 84" /></svg>
-          <span class="chess-piece chess-red">帥</span><span class="chess-piece chess-black">馬</span>
+  <!-- Dual-World Hero: Darkroom Chiaroscuro Poster (default) / Washi Framed Museum Print (light) -->
+  <section class="hero stage-hero flagship-hero" data-b-hero aria-labelledby="hero-title">
+    <!-- World 1: Darkroom Chiaroscuro Mouse-Lamp Poster -->
+    <div class="hero-darkroom" aria-hidden="false">
+      <div class="b-ink-base" aria-hidden="true"></div>
+      <div class="b-ink-lit" aria-hidden="true"></div>
+      <div class="b-lamp-glow" aria-hidden="true"></div>
+
+      <div class="darkroom-top-meta mono">
+        <span class="darkroom-plate-caption">PLATE 01 · MONOCHROME LINEWORK</span>
+        <div class="darkroom-lamp-readout" aria-hidden="true">
+          <span>MOVE CURSOR TO ILLUMINATE</span>
+          <span data-b-coords>54% · 44%</span>
         </div>
-        <div class="project-info"><h3>{xiangqi.title}<span class="expand-icon" aria-hidden="true">↗</span></h3><p>摆棋盘，分析下一步。</p></div>
-      </a>
-      <article id="palette" class="project-card palette-card" data-reveal data-delay="70" data-surface>
-        <div class="palette-art"><PalettePlay client:visible /></div>
-        <div class="project-info"><h3>配色工具</h3><p>5 组预设配色。</p></div>
-      </article>
-      <a class="project-card ripple-project" href="/lab/ripple/" aria-label="打开像素潮汐" data-reveal data-delay="140" data-surface data-route-surface="ripple-card">
-        <div class="ripple-thumbnail" aria-hidden="true"><div class="contour contour-one"></div><div class="contour contour-two"></div><div class="contour contour-three"></div><div class="contour contour-four"></div><span class="center-plus">+</span></div>
-        <div class="project-info"><h3><span data-route-title="ripple">像素潮汐</span><span class="expand-icon" aria-hidden="true">↗</span></h3><p>拨动波面，点击泛起涟漪。<br />打开完整实验，调节波动幅度。</p></div>
-      </a>
+      </div>
+
+      <div class="darkroom-corner">
+        <span class="darkroom-kicker mono">EXHIBITION 2026 · DARKROOM ARCHIVE</span>
+        <h1 id="hero-title" class="flagship-hero-word">{profile.name}<i>.</i></h1>
+        <p class="darkroom-lead">移动光标，以一束微光在暗室里赏画。</p>
+      </div>
+
+      <a href="#flagship-stage" class="darkroom-scroll mono">ENTER CHAMBER ↓</a>
+      <div class="stage-mascot-slot" aria-label="首屏看板娘" data-cursor="SAY HI"></div>
+    </div>
+
+    <!-- World 2: Tokyo Ginza Washi Museum Framed Print Hero -->
+    <div class="hero-washi">
+      <div class="washi-hero-left">
+        <div class="washi-hero-meta mono">
+          <span>EXHIBITION NO. 01</span>
+          <span>TOKYO / WASHI EDITION</span>
+        </div>
+        <div class="washi-title-group">
+          <p class="washi-vertical" aria-hidden="true">日常与幻想之间</p>
+          <div>
+            <p class="flagship-hero-word washi-wordmark" aria-hidden="true">{profile.name}<i>.</i></p>
+            <p class="washi-intro">以暖白宣纸与墨色细线装裱每一份灵感——小工具、实验画作与文字，静静陈列于此。</p>
+          </div>
+        </div>
+        <div class="washi-hero-foot mono">
+          <span>ARCHIVE · 2026</span>
+          <span>SUMI &amp; VERMILION</span>
+        </div>
+      </div>
+
+      <figure class="washi-hero-frame">
+        <div class="washi-mat-board">
+          <div class="washi-print-artwork"></div>
+        </div>
+        <figcaption class="washi-print-caption mono">
+          <span>PLATE 01 · MONOCHROME LINEWORK</span>
+          <span>ARCHIVAL PRINT · 2026</span>
+        </figcaption>
+      </figure>
     </div>
   </section>
 
-  <section id="articles" class="articles-section" aria-labelledby="articles-title">
-    <div class="section-heading flex items-center justify-between gap-4" data-reveal><h2 id="articles-title"><span class="chapter-marker" aria-hidden="true"></span><span data-route-title="articles">文章</span></h2><a href="/articles/" class="section-more">全部文章 <span aria-hidden="true">↗</span></a></div>
-    <ArticleList articles={articles.slice(0, 3)} />
-  </section>
-  <Elsewhere />
+  <!-- Curtain Main Stage: Solid Obsidian Darkroom / Seamless Washi Art-Book -->
+  <div id="flagship-stage" class="flagship-stage">
+    <div class="flagship-stage-inner">
+      <!-- 00 / Prologue Spread -->
+      <section id="prologue" class="f-prologue" aria-label="序言">
+        <div class="f-prologue-label mono" data-reveal>00 / PROLOGUE</div>
+        <div class="f-prologue-body" data-reveal data-delay="70">
+          <p class="f-statement">{profile.prologue}</p>
+          <p class="f-statement-sub">{profile.prologueSub}</p>
+        </div>
+      </section>
+
+      <!-- Vertical Full-Spread Magazine Acts (A's Rhythm inside B & C Worlds) -->
+      <section id="playground" class="f-acts" aria-labelledby="playground-title">
+        <div class="f-acts-head" data-reveal>
+          <h2 id="playground-title"><span class="chapter-marker" aria-hidden="true"></span>展陈与实验</h2>
+          <span class="mono f-acts-caption">SELECTED WORKS · VERTICAL ARCHIVE</span>
+        </div>
+
+        <!-- ACT I: Ripple Wave Theatre (4 : 8) -->
+        <article class="f-act f-act-ripple" data-reveal data-route-surface="ripple-card">
+          <div class="f-act-copy">
+            <span class="f-act-num" data-kanji="壱">01</span>
+            <span class="f-act-tag mono">INTERACTIVE CANVAS · REALTIME</span>
+            <h3><span data-route-title="ripple">像素潮汐</span></h3>
+            <p>一片在静室里缓慢起伏的网格海面。移动光标轻轻拨动波峰，点击水面泛起层层消散的涟漪。</p>
+            <a href="/lab/ripple/" class="f-text-link" data-cursor="OPEN ↗">进入全屏实验室 <span aria-hidden="true">↗</span></a>
+          </div>
+          <div class="f-act-stage f-ripple-stage" data-cursor="WAVE">
+            <RippleField client:visible />
+          </div>
+        </article>
+
+        <!-- ACT II: Chiaroscuro / Woodblock Xiangqi Stage (7 : 5 reversed) -->
+        <article class="f-act f-act-chess" data-reveal>
+          <a href={xiangqi.url} target="_blank" rel="noopener noreferrer" class="f-act-stage f-chess-stage" aria-label="打开象棋工具（新标签页）" data-cursor="PLAY ↗">
+            <div class="f-chess-lamp" aria-hidden="true"></div>
+            <span class="f-hanko" aria-hidden="true">弈</span>
+            <svg class="f-chess-grid" viewBox="0 0 360 220" fill="none" aria-hidden="true">
+              <path d="M36 24H324M36 67H324M36 110H324M36 153H324M36 196H324M36 24V196M84 24V196M132 24V196M180 24V196M228 24V196M276 24V196M324 24V196M132 24L228 110M228 24L132 110" />
+              <path class="f-chess-path" d="M228 67 L228 110 L180 153" />
+              <circle class="f-chess-dot" cx="180" cy="153" r="6.5" />
+            </svg>
+            <span class="f-piece f-piece-red" aria-hidden="true">帥</span>
+            <span class="f-piece f-piece-ink" aria-hidden="true">馬</span>
+            <span class="f-chess-caption mono">BOARD STUDY · XIANGQI</span>
+          </a>
+          <div class="f-act-copy">
+            <span class="f-act-num" data-kanji="弐">02</span>
+            <span class="f-act-tag mono">BOARD ANALYSIS · 残局推演</span>
+            <h3>{xiangqi.title}</h3>
+            <p>在一束斜照的光影与极简方格间摆开棋局，拆解局势，安静推演下一步的进退与留白。</p>
+            <a href={xiangqi.url} target="_blank" rel="noopener noreferrer" class="f-text-link" data-cursor="PLAY ↗">前往棋盘推演 <span aria-hidden="true">↗</span></a>
+          </div>
+        </article>
+
+        <!-- ACT III: Full-Width Rothko Color Curtain / Japanese 和色 色見本 -->
+        <article id="palette" class="f-act f-act-color" data-reveal data-color-curtain>
+          <div class="f-color-head">
+            <div>
+              <span class="f-act-num f-act-num-inline" data-kanji="参">03</span>
+              <span class="f-act-tag mono">COLOR CURTAIN · 色見本 · CLICK TO DYE SITE</span>
+              <h3>色域幕布 · 和色</h3>
+            </div>
+            <div class="f-color-controls">
+              <span class="f-color-status mono" data-curtain-msg>悬停展开色幕 · 点击复制并试作全站强调色</span>
+              <button type="button" class="f-small-btn mono" data-curtain-roll>随机色幕 ↻</button>
+              <button type="button" class="f-small-btn mono" data-curtain-reset hidden>恢复默认</button>
+            </div>
+          </div>
+          <div class="f-drapes" data-curtain-drapes data-cursor="COPY">
+            {[
+              { name: '藍鉄', hex: '#253C59', light: false },
+              { name: '浅葱', hex: '#608998', light: false },
+              { name: '白緑', hex: '#C6D2C2', light: true },
+              { name: '鳥の子', hex: '#EFE0C6', light: true },
+              { name: '鉛丹', hex: '#C96B52', light: false },
+            ].map(item => (
+              <button type="button" class={`f-drape${item.light ? ' f-drape-light' : ''}`} style={`--drape:${item.hex}`} data-hex={item.hex} data-name={item.name}>
+                <span class="f-drape-name">{item.name}</span>
+                <span class="f-drape-hex mono">{item.hex}</span>
+              </button>
+            ))}
+          </div>
+        </article>
+
+        <!-- ACT IV: Manga Halftone & Woodblock Print Studio (4 : 8) -->
+        <article class="f-act f-act-halftone" data-reveal>
+          <div class="f-act-copy">
+            <span class="f-act-num" data-kanji="肆">04</span>
+            <span class="f-act-tag mono">PRINTMAKING LAB · HALFTONE &amp; DITHER</span>
+            <h3>漫画网点与版画</h3>
+            <p>拖入任意二次元插画或日常照片（支持 ⌘V 粘贴），实时转为 45° 日式漫画网点、Atkinson 复古抖动或宣纸朱砂木刻版画。</p>
+            <a href="/lab/halftone/" class="f-text-link" data-cursor="OPEN ↗">进入制版实验室 <span aria-hidden="true">↗</span></a>
+          </div>
+          <a href="/lab/halftone/" class="f-act-stage f-halftone-stage" aria-label="打开漫画网点与版画转换器" data-cursor="PRINT ↗">
+            <div class="f-halftone-screen" aria-hidden="true"></div>
+            <div class="f-halftone-orb" aria-hidden="true"></div>
+            <div class="f-halftone-strip mono" aria-hidden="true">
+              <span>45° SCREENTONE</span>
+              <span>ATKINSON 1-BIT</span>
+              <span>BAYER MATRIX</span>
+              <span>SUMI WOODCUT</span>
+            </div>
+            <span class="f-hanko" aria-hidden="true">版</span>
+          </a>
+        </article>
+
+        <!-- ACT V: Minimal Living Desk Horizontal Hairline Strip -->
+        <aside id="now" class="f-living-strip" aria-label="此刻状态" data-reveal>
+          <div class="f-living-cell">
+            <span class="f-living-key mono"><span class="now-dot" aria-hidden="true"></span>01 · 正在琢磨</span>
+            <strong class="f-living-val">{nowStatus.building}</strong>
+            <span class="f-living-sub">{nowStatus.buildingNote}</span>
+          </div>
+          <button type="button" class="f-living-cell f-living-music" data-now-music data-cursor="SPIN" aria-label="展开黑胶唱片机">
+            <span class="f-living-key mono">
+              <span class="now-music-bars" aria-hidden="true"><i /><i /><i /></span>
+              <span data-now-music-state>02 · 单曲循环</span>
+            </span>
+            <strong class="f-living-val" data-now-track>{firstTrack}</strong>
+            <span class="f-living-sub" data-now-music-hint>点击展开黑胶唱片机 ↗</span>
+          </button>
+          <div class="f-living-cell">
+            <span class="f-living-key mono"><span class="now-dot now-dot-soft" aria-hidden="true"></span>03 · 近期状态</span>
+            <strong class="f-living-val">{nowStatus.status}</strong>
+            <span class="f-living-sub">{nowStatus.statusNote}</span>
+          </div>
+        </aside>
+      </section>
+
+      <!-- Articles Section -->
+      <section id="articles" class="articles-section f-articles-section" aria-labelledby="articles-title">
+        <div class="section-heading flex items-center justify-between gap-4" data-reveal>
+          <h2 id="articles-title"><span class="chapter-marker" aria-hidden="true"></span><span data-route-title="articles">文章</span></h2>
+          <a href="/articles/" class="section-more" data-cursor="OPEN ↗">全部文章 <span aria-hidden="true">↗</span></a>
+        </div>
+        <ArticleList articles={articles.slice(0, 3)} />
+      </section>
+
+      <!-- 48px Focus-Dimming Directory + Floating 35mm Preview Plate -->
+      <Elsewhere />
+    </div>
+  </div>
 </Layout>
+
+<script>
+  let cleanDesk: (() => void) | undefined;
+  function initLivingDesk() {
+    cleanDesk?.();
+    const cell = document.querySelector<HTMLButtonElement>('[data-now-music]');
+    if (!cell) return;
+    const trackEl = cell.querySelector<HTMLElement>('[data-now-track]');
+    const stateEl = cell.querySelector<HTMLElement>('[data-now-music-state]');
+    const hintEl = cell.querySelector<HTMLElement>('[data-now-music-hint]');
+    const sync = (detail?: { title?: string; playing?: boolean }) => {
+      const state = detail ?? (window as Window & { __bulukuMusic?: { title?: string; playing?: boolean } }).__bulukuMusic;
+      if (!state) return;
+      if (trackEl && state.title) trackEl.textContent = state.title;
+      cell.toggleAttribute('data-playing', Boolean(state.playing));
+      if (stateEl) stateEl.textContent = state.playing ? '02 · 正在播放' : '02 · 单曲循环';
+      if (hintEl) hintEl.textContent = state.playing ? '黑胶旋转中 · 点击切歌 ↗' : '点击展开黑胶唱片机 ↗';
+    };
+    const onMusicChange = (event: Event) => {
+      if (event instanceof CustomEvent) sync(event.detail);
+    };
+    const onClick = () => window.dispatchEvent(new CustomEvent('music-open'));
+    sync();
+    window.addEventListener('musicchange', onMusicChange);
+    cell.addEventListener('click', onClick);
+    cleanDesk = () => {
+      window.removeEventListener('musicchange', onMusicChange);
+      cell.removeEventListener('click', onClick);
+    };
+  }
+  initLivingDesk();
+  document.addEventListener('astro:page-load', initLivingDesk);
+</script>

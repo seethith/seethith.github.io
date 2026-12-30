@@ -1,0 +1,495 @@
+/* ============================================================================
+   Unified Japanese Film & Contact Sheet Editorial Language
+   Eliminates SaaS rounded glassmorphism in favor of matte film/washi surfaces,
+   0-2px architectural corners, shared 1px hairlines, and physical vinyl contrast.
+   ============================================================================ */
+
+:root {
+  --radius-panel:2px;
+  --radius-card:0px;
+  --radius-media:0px;
+  --radius-control:2px;
+  --radius-pill:2px;
+  --matte-bg:rgba(247,243,236,.82);
+  --matte-elevated:rgba(250,247,241,.95);
+  --matte-hover:rgba(255,253,249,.92);
+  --matte-subtle:rgba(29,38,56,.04);
+  --hairline:rgba(29,38,56,.15);
+  --hairline-strong:rgba(29,38,56,.28);
+  --header-fade-top:rgba(245,239,231,.94);
+  --header-fade-mid:rgba(245,239,231,.72);
+}
+:root[data-theme='dark'] {
+  --matte-bg:rgba(13,17,27,.76);
+  --matte-elevated:rgba(15,19,30,.94);
+  --matte-hover:rgba(23,29,44,.82);
+  --matte-subtle:rgba(240,244,255,.045);
+  --hairline:rgba(232,238,250,.14);
+  --hairline-strong:rgba(232,238,250,.26);
+  --header-fade-top:rgba(13,17,27,.92);
+  --header-fade-mid:rgba(13,17,27,.66);
+}
+
+/* 1. Full-Bleed Theater-Fade Header & Crisp Architectural Controls */
+.site-header {
+  border-bottom:1px solid var(--hairline);
+}
+.site-header::before {
+  left:calc(50% - 50vw); right:auto; width:100vw; inset-block:0;
+  background:linear-gradient(180deg,var(--header-fade-top) 0%,var(--header-fade-mid) 72%,transparent 100%);
+  -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
+}
+.cmdk-trigger {
+  height:32px; padding:0 10px; border-radius:2px;
+  border:1px solid var(--hairline-strong);
+  background:transparent; color:var(--muted);
+}
+.cmdk-trigger:hover {
+  background:var(--matte-subtle); color:var(--ink);
+  border-color:color-mix(in srgb,var(--accent) 55%,var(--hairline-strong));
+}
+.appearance-toggle {
+  width:34px; height:32px; border-radius:2px !important;
+  border:1px solid var(--hairline-strong);
+  background:transparent; box-shadow:none;
+}
+.appearance-toggle:hover,
+.appearance-toggle[aria-expanded='true'] {
+  background:var(--matte-subtle);
+  border-color:color-mix(in srgb,var(--accent) 55%,var(--hairline-strong));
+}
+.appearance-dot { border-radius:1px; right:4px; bottom:4px; }
+
+/* 2. 35mm Monitor Sky Time-Scrubber (Sharp Matte Frame) */
+.stage-sky-control .stage-meta {
+  border-radius:2px; padding:5px 10px;
+  border:1px solid var(--hairline-strong);
+  background:var(--matte-bg);
+  -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px);
+}
+.stage-meta-dot { border-radius:1px; width:5px; height:5px; }
+.sky-scrubber {
+  border-radius:2px; padding:3px; gap:2px;
+  border:1px solid var(--hairline-strong);
+  background:var(--matte-elevated);
+  -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px);
+  box-shadow:0 14px 36px rgba(4,8,18,.26);
+}
+.sky-scrubber button {
+  position:relative; border-radius:1px; padding:6px 10px; gap:6px;
+}
+.sky-time { font-size:9px; letter-spacing:.08em; opacity:.62; }
+.sky-scrubber button[aria-pressed='true'] {
+  background:var(--matte-subtle); box-shadow:none; color:var(--ink);
+}
+.sky-scrubber button[aria-pressed='true']::after {
+  content:''; position:absolute; left:8px; right:8px; bottom:1px; height:1.5px;
+  background:var(--accent);
+}
+.sky-divider { background:var(--hairline); }
+
+/* 3. Contact Sheet Bento Desk (One Shared-Hairline Architectural Frame) */
+.bento-desk.contact-sheet {
+  position:relative; gap:0;
+  border:1px solid var(--hairline);
+  background:var(--matte-bg);
+  -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px);
+}
+.sheet-mark {
+  position:absolute; z-index:4; pointer-events:none; user-select:none;
+  font:11px/1 var(--font-mono); color:var(--hairline-strong);
+}
+.sheet-tl { left:-5px; top:-7px; }
+.sheet-tr { right:-5px; top:-7px; }
+.sheet-bl { left:-5px; bottom:-6px; }
+.sheet-br { right:-5px; bottom:-6px; }
+
+.bento-desk.contact-sheet .bento-card,
+:root[data-wallpaper] .bento-desk.contact-sheet .bento-card {
+  border-radius:0 !important;
+  border-top:0 !important;
+  border-left:0 !important;
+  border-right:0;
+  border-bottom:0;
+  background:transparent !important;
+  -webkit-backdrop-filter:none !important;
+  backdrop-filter:none !important;
+  box-shadow:none !important;
+  padding:24px 26px 22px !important;
+  transform:none !important;
+  transition:background-color .28s ease;
+}
+.bento-desk.contact-sheet .bento-card:hover {
+  transform:none !important;
+  background:var(--matte-hover) !important;
+  box-shadow:none !important;
+}
+/* Shared 1px internal architectural hairlines */
+:root .bento-desk.contact-sheet .bento-ripple,
+:root[data-wallpaper] .bento-desk.contact-sheet .bento-ripple {
+  border-right:1px solid var(--hairline) !important;
+  border-bottom:1px solid var(--hairline) !important;
+}
+:root .bento-desk.contact-sheet .bento-chess,
+:root[data-wallpaper] .bento-desk.contact-sheet .bento-chess {
+  border-bottom:1px solid var(--hairline) !important;
+}
+:root .bento-desk.contact-sheet .bento-palette,
+:root[data-wallpaper] .bento-desk.contact-sheet .bento-palette {
+  border-right:1px solid var(--hairline) !important;
+}
+
+/* Strip glossy SaaS spotlight box borders; keep ultra-subtle matte surface sheen */
+.bento-desk.contact-sheet .bento-card[data-surface]::before {
+  background:radial-gradient(320px circle at var(--shine-x,50%) var(--shine-y,0%),var(--matte-subtle),transparent 68%);
+}
+.bento-desk.contact-sheet .bento-card[data-surface]::after {
+  display:none !important;
+}
+
+/* Single restrained 1px horizontal film light sweep on the featured Ripple cell */
+.hairline-beam {
+  position:absolute; top:0; left:0; right:0; height:1px; overflow:hidden;
+  pointer-events:none; z-index:3;
+}
+.hairline-beam::after {
+  content:''; position:absolute; top:0; left:-32%; width:32%; height:100%;
+  background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--accent) 85%,#ffffff),transparent);
+  opacity:.72;
+  animation:hairline-sweep 7.5s cubic-bezier(.4,0,.2,1) infinite;
+}
+@keyframes hairline-sweep {
+  0% { transform:translateX(0); opacity:0; }
+  12% { opacity:.75; }
+  85% { opacity:.65; }
+  100% { transform:translateX(420%); opacity:0; }
+}
+
+/* Remove nested double-boxes inside Contact Sheet cells */
+.bento-ripple-stage {
+  border:0 !important; border-radius:0 !important;
+  background:transparent !important;
+}
+.bento-ripple-stage .ripple-top { padding:8px 0 0; }
+.bento-ripple-stage .ripple-bottom { padding:4px 0 6px; }
+.bento-ripple-stage .live-label {
+  border:0; border-radius:0; padding:0; background:none;
+  color:var(--accent); letter-spacing:.12em;
+}
+.bento-ripple-stage .live-label::before { display:none; }
+.bento-ripple-stage .ripple-bottom .icon-button {
+  width:28px; height:28px; border-radius:2px;
+  border:1px solid var(--hairline); background:transparent;
+}
+.bento-ripple-stage .ripple-bottom .icon-button:hover {
+  border-color:color-mix(in srgb,var(--accent) 55%,var(--hairline));
+  background:var(--matte-subtle);
+}
+
+.bento-chess .chess-thumbnail {
+  border:0 !important; border-radius:0 !important; box-shadow:none !important;
+  background:radial-gradient(ellipse at 50% 50%,color-mix(in srgb,var(--ink) 5%,transparent),transparent 76%) !important;
+}
+.bento-seal { border-radius:1px; }
+
+/* Japanese Pigment Swatch Book (色見本) */
+.bento-palette .palette-art {
+  border:0 !important; border-radius:0 !important; box-shadow:none !important;
+  background:transparent !important;
+}
+.bento-palette .palette-play { padding:12px 0 4px; }
+.bento-palette .palette-swatches {
+  transform:none !important; gap:4px; border-radius:0;
+}
+.bento-palette .palette-swatches button {
+  border-radius:1px !important; box-shadow:none !important;
+}
+.bento-palette .palette-swatches span {
+  border-radius:1px; font-size:10px; padding:2px 5px;
+}
+.palette-apply-button {
+  border-radius:2px; height:28px; padding:0 9px 0 7px;
+  border:1px solid var(--hairline-strong);
+  background:transparent;
+}
+.palette-apply-button:hover {
+  background:var(--matte-subtle);
+  border-color:color-mix(in srgb,var(--accent) 55%,var(--hairline-strong));
+}
+.palette-apply-button[data-active='true'] {
+  border-color:var(--accent);
+  background:color-mix(in srgb,var(--accent) 14%,transparent);
+}
+.palette-apply-dot { border-radius:1px; width:8px; height:8px; box-shadow:none; }
+.bento-palette .icon-button {
+  border-radius:2px; border:1px solid var(--hairline);
+  background:transparent;
+}
+.bento-palette .icon-button:hover {
+  border-color:color-mix(in srgb,var(--accent) 55%,var(--hairline));
+  background:var(--matte-subtle);
+}
+
+/* Living Desk Ledger flush inside Contact Sheet */
+.bento-now .desk-ledger {
+  border:0; border-radius:0; background:transparent;
+}
+.bento-now .desk-row {
+  padding:16px 0; border-bottom-color:var(--hairline);
+}
+.bento-now .desk-row-music { padding-inline:8px; margin-inline:-8px; }
+.bento-now .desk-row-music:hover { background:var(--matte-subtle); }
+.now-dot { border-radius:1px; }
+
+/* Card info typography & sharp arrows (no round arrow circles) */
+.bento-desk .project-info {
+  padding:16px 0 0; margin-top:auto;
+  border-top:1px solid var(--hairline);
+}
+.project-info .expand-icon {
+  border-radius:0 !important; border:0 !important; background:none !important;
+  width:auto; height:auto; font-size:18px;
+}
+.project-card:hover .expand-icon {
+  background:none !important; border:0 !important; color:var(--accent);
+}
+
+/* 4. Manuscript Draft Sheet (原稿用紙) */
+.articles-empty.draft-sheet {
+  margin:28px 0 0 0 !important; padding:26px 28px;
+  border-radius:0 !important;
+  border:1px solid var(--hairline) !important;
+  background:
+    repeating-linear-gradient(180deg,transparent 0 31px,color-mix(in srgb,var(--ink) 5%,transparent) 31px 32px),
+    var(--matte-bg) !important;
+  -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px);
+  box-shadow:none !important;
+}
+.draft-badge {
+  border-radius:0; padding:2px 8px;
+  border:1px solid color-mix(in srgb,var(--accent) 55%,var(--hairline));
+}
+
+/* 5. Pure Flat Swiss Print Links (Zero Curved Line Hooks) */
+.links-grid {
+  margin:28px 0 0 0 !important;
+  border-top:1px solid var(--hairline);
+}
+.directory-card,
+:root[data-wallpaper] .directory-card,
+.directory-button {
+  position:relative;
+  width:100% !important; margin-inline:0 !important;
+  padding:22px 14px !important;
+  border-radius:0 !important;
+  border:0 !important;
+  border-bottom:1px solid var(--hairline) !important;
+  background:transparent !important;
+  box-shadow:none !important;
+  transition:background-color .22s ease,padding-left .26s var(--ease-out);
+}
+.directory-card::before,
+.directory-button::before {
+  content:''; position:absolute; left:0; top:0; bottom:0; width:2px;
+  background:var(--accent); transform:scaleY(0); transform-origin:center;
+  transition:transform .26s var(--ease-out);
+}
+.directory-card:hover,
+.directory-button:hover {
+  background:var(--matte-bg) !important;
+  border-bottom-color:var(--hairline-strong) !important;
+  padding-left:20px !important;
+}
+.directory-card:hover::before,
+.directory-button:hover::before { transform:scaleY(1); }
+
+/* 6. Film Slate Cmd+K Command Palette */
+.cmdk-dialog {
+  border-radius:2px !important;
+  border:1px solid var(--hairline-strong) !important;
+  background:var(--matte-elevated) !important;
+  -webkit-backdrop-filter:blur(18px); backdrop-filter:blur(18px);
+  box-shadow:0 28px 72px rgba(4,8,18,.48) !important;
+}
+.cmdk-slate {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:8px 16px;
+  border-bottom:1px solid var(--hairline);
+  background:var(--matte-subtle);
+  font-size:10px; letter-spacing:.16em; color:var(--muted);
+}
+.cmdk-search { border-bottom-color:var(--hairline); padding:13px 16px; }
+.cmdk-kbd {
+  border-radius:1px; border-color:var(--hairline-strong);
+  background:transparent;
+}
+.cmdk-list { padding:6px 0; }
+.cmdk-group { padding:10px 16px 5px; }
+.cmdk-item {
+  border-radius:0 !important; padding:10px 16px;
+  border-left:2px solid transparent;
+}
+.cmdk-item[aria-selected='true'] {
+  background:var(--matte-subtle) !important;
+  box-shadow:none !important;
+  border-left-color:var(--accent);
+}
+.cmdk-footer { border-top-color:var(--hairline); padding:9px 16px; }
+
+/* 7. Hardcover Book Appearance Panel & Colophon Dialog */
+.appearance-panel {
+  border-radius:2px !important;
+  border:1px solid var(--hairline-strong) !important;
+  background:var(--matte-elevated) !important;
+  -webkit-backdrop-filter:blur(18px); backdrop-filter:blur(18px);
+  box-shadow:0 24px 60px rgba(4,8,18,.34) !important;
+}
+.appearance-heading,.appearance-index { border-color:var(--hairline) !important; }
+.appearance-close,.colophon-close { border-radius:2px !important; }
+.appearance-close:hover,.colophon-close:hover {
+  background:var(--matte-subtle); border-color:var(--hairline);
+}
+.mode-options {
+  border-radius:2px; border-color:var(--hairline); background:var(--matte-subtle);
+}
+.mode-option { border-radius:1px; }
+.mode-option:has(input:checked) {
+  background:var(--matte-elevated);
+  box-shadow:inset 0 0 0 1px var(--hairline-strong);
+}
+.wallpaper-sample { border-radius:1px !important; }
+.setting-switch { border-radius:2px; }
+.setting-switch::after { border-radius:1px; }
+
+.colophon-dialog {
+  border-radius:2px !important;
+  border:1px solid var(--hairline-strong) !important;
+  background:var(--matte-elevated) !important;
+  -webkit-backdrop-filter:blur(18px); backdrop-filter:blur(18px);
+  box-shadow:0 28px 72px rgba(4,8,18,.44) !important;
+}
+.colophon-head,.colophon-credits,.colophon-row { border-color:var(--hairline) !important; }
+
+/* 8. Physical 12" Matte LP Paper Jacket (Square Jacket × Round Vinyl Disc) */
+.music-sleeve::before {
+  border-radius:2px !important;
+  clip-path:none !important;
+  border:1px solid var(--hairline-strong) !important;
+  background:
+    radial-gradient(ellipse at 10% 10%,var(--sleeve-mood),transparent 58%),
+    var(--matte-elevated) !important;
+  -webkit-backdrop-filter:blur(18px) !important;
+  backdrop-filter:blur(18px) !important;
+  box-shadow:0 20px 50px rgba(4,8,18,.40) !important;
+}
+.music-sleeve::after { display:none !important; }
+.music-mini::before { left:0; top:0; bottom:0; width:2px; opacity:.8; }
+.music-track {
+  border-radius:0 !important;
+  border-left:2px solid transparent;
+  padding-inline:10px;
+}
+.music-track:hover { background:var(--matte-subtle); }
+.music-track[aria-current='true'] {
+  background:var(--matte-subtle) !important;
+  box-shadow:none !important;
+  border-left-color:var(--accent);
+}
+.music-mini .music-play-button { border-radius:2px; }
+.music-icon-button { border-radius:2px; }
+.music-panel-content::after { background:var(--hairline); }
+.music-panel :is(.music-panel-heading,.music-panel-footer,.music-credit) {
+  border-color:var(--hairline);
+}
+
+/* 9. Sharp Film Subtitle Mascot Bubble & Architectural Controls */
+.stage-mascot-slot .mascot-bubble {
+  border-radius:2px !important;
+  border:1px solid var(--hairline-strong) !important;
+  background:var(--matte-elevated) !important;
+  box-shadow:0 12px 30px rgba(4,8,18,.28) !important;
+}
+.stage-mascot-slot .mascot-close,
+.mascot-compact-close {
+  border-radius:2px !important;
+  border-color:var(--hairline-strong) !important;
+  background:var(--matte-elevated) !important;
+  box-shadow:none !important;
+}
+.mascot-launcher {
+  width:46px; height:46px; border-radius:2px !important;
+  border:1px solid var(--hairline-strong) !important;
+  background:var(--matte-elevated) !important;
+  box-shadow:0 10px 24px rgba(4,8,18,.22) !important;
+}
+.mascot-dialog {
+  border-radius:2px !important;
+  border:1px solid var(--hairline-strong) !important;
+  background:var(--matte-elevated) !important;
+}
+:root[data-theme='light'][data-wallpaper='dusk'] .stage-mascot-slot .mascot-credit {
+  border-radius:1px; background:var(--matte-elevated);
+}
+
+/* 10. Cinema End-Credits Footer, Square Progress Frame & Monitor Cursor Tag */
+.cinema-cmdk-link {
+  border-radius:2px !important;
+  border:1px solid var(--hairline-strong);
+  background:transparent;
+}
+.cinema-cmdk-link:hover {
+  background:var(--matte-subtle);
+  border-color:color-mix(in srgb,var(--accent) 55%,var(--hairline-strong));
+}
+.back-top-ring {
+  width:36px; height:36px; border-radius:2px;
+}
+.scroll-ring-svg { transform:none; }
+.scroll-ring-track { stroke:var(--hairline-strong); stroke-width:1.2; }
+.scroll-ring-fill { stroke:var(--accent); stroke-width:1.5; }
+
+.cursor-pill {
+  border-radius:1px !important; padding:3px 8px;
+  border:1px solid var(--hairline-strong) !important;
+  background:var(--matte-elevated) !important;
+  box-shadow:0 8px 20px rgba(4,8,18,.26) !important;
+}
+
+/* Subpage Ripple Lab frame consistency */
+.ripple-stage {
+  border-radius:2px !important; border-color:var(--hairline) !important;
+  background:var(--matte-bg) !important;
+}
+.ripple-stage .ripple-expanded { background:transparent !important; }
+
+/* Responsive Contact Sheet Hairlines */
+@media(max-width:960px) {
+  :root .bento-desk.contact-sheet .bento-ripple,
+  :root[data-wallpaper] .bento-desk.contact-sheet .bento-ripple,
+  :root .bento-desk.contact-sheet .bento-palette,
+  :root[data-wallpaper] .bento-desk.contact-sheet .bento-palette {
+    border-right:0 !important;
+  }
+  :root .bento-desk.contact-sheet .bento-ripple,
+  :root[data-wallpaper] .bento-desk.contact-sheet .bento-ripple,
+  :root .bento-desk.contact-sheet .bento-chess,
+  :root[data-wallpaper] .bento-desk.contact-sheet .bento-chess,
+  :root .bento-desk.contact-sheet .bento-palette,
+  :root[data-wallpaper] .bento-desk.contact-sheet .bento-palette {
+    border-bottom:1px solid var(--hairline) !important;
+  }
+}
+@media(max-width:760px) {
+  .bento-desk.contact-sheet .bento-card,
+  :root[data-wallpaper] .bento-desk.contact-sheet .bento-card {
+    padding:18px 16px !important;
+  }
+  .articles-empty.draft-sheet { padding:20px 18px; }
+  .directory-card,
+  :root[data-wallpaper] .directory-card,
+  .directory-button { padding:18px 10px !important; }
+  .directory-card:hover,.directory-button:hover { padding-left:14px !important; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .hairline-beam::after { animation:none; opacity:0; }
+}

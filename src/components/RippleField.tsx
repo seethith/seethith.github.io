@@ -168,7 +168,7 @@ export default function RippleField({ expanded = false }: Props) {
     setCounter(n => n + 1); wake.current();
   }
   return <div className={`ripple-widget ${expanded ? 'ripple-expanded' : ''}`}>
-    <div className="ripple-top mono"><span className="ripple-name">像素潮汐</span><span className="live-label">{paused || reducedMotion ? '静止' : '可交互'}</span></div>
+    <div className="ripple-top mono"><span className="ripple-name">像素潮汐</span><span className="live-label">{paused || reducedMotion ? '[ PAUSED ]' : '[ LIVE ]'}</span></div>
     <canvas ref={canvasRef} className="ripple-canvas" tabIndex={0} role="button" aria-label="像素潮汐互动区域，移动鼠标拨动波面，点击或按回车产生涟漪" onPointerMove={e => {
       if (e.pointerType === 'touch') return;
       const r = e.currentTarget.getBoundingClientRect();

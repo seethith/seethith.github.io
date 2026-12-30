@@ -36,6 +36,10 @@ export default function MusicPlayer({ tracks }: { tracks: MusicTrack[] }) {
   const expandRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const panelMotion = useRef<ReturnType<typeof createSleeveMotion> | null>(null);
+  const audioCtxRef = useRef<AudioContext | null>(null);
+  const analyserRef = useRef<AnalyserNode | null>(null);
+  const meterFrame = useRef(0);
+  const smoothLevel = useRef(0);
   const selected = useRef(0);
   const request = useRef(0);
   const hovered = useRef(false);
@@ -141,6 +145,104 @@ export default function MusicPlayer({ tracks }: { tracks: MusicTrack[] }) {
     };
   }, []);
 
+  useEffect(() => {
+    const state = { title: track?.title ?? '', playing, artwork: track?.artwork ?? 'violet', index };
+    (window as Window & { __bulukuMusic?: typeof state }).__bulukuMusic = state;
+    window.dispatchEvent(new CustomEvent('musicchange', { detail: state }));
+  }, [track?.title, track?.artwork, playing, index]);
+
+  useEffect(() => {
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    const stopMeter = () => {
+      cancelAnimationFrame(meterFrame.current);
+      meterFrame.current = 0;
+      smoothLevel.current = 0;
+      playerRef.current?.style.setProperty('--music-level', '0');
+    };
+    if (!playing || reduced.matches) {
+      stopMeter();
+      return;
+    }
+    const analyser = analyserRef.current;
+    if (!analyser) return;
+    const bins = new Uint8Array(analyser.frequencyBinCount);
+    const tick = () => {
+      meterFrame.current = 0;
+      if (document.hidden || reduced.matches) {
+        smoothLevel.current = 0;
+        playerRef.current?.style.setProperty('--music-level', '0');
+        return;
+      }
+      analyser.getByteFrequencyData(bins);
+      let sum = 0;
+      const sampleCount = Math.min(12, bins.length);
+      for (let i = 0; i < sampleCount; i++) sum += bins[i]!;
+      const raw = sampleCount ? Math.min(1, sum / (sampleCount * 175)) : 0;
+      smoothLevel.current += (raw - smoothLevel.current) * 0.24;
+      playerRef.current?.style.setProperty('--music-level', smoothLevel.current.toFixed(3));
+      meterFrame.current = requestAnimationFrame(tick);
+    };
+    meterFrame.current = requestAnimationFrame(tick);
+    const onVis = () => {
+      if (document.hidden) stopMeter();
+      else if (!meterFrame.current) meterFrame.current = requestAnimationFrame(tick);
+    };
+    document.addEventListener('visibilitychange', onVis);
+    return () => {
+      document.removeEventListener('visibilitychange', onVis);
+      stopMeter();
+    };
+  }, [playing]);
+
+  useEffect(() => {
+    const onMusicOpen = () => {
+      touchOpen.current = true;
+      revealPlayer();
+      setExpanded(true);
+    };
+    const onMusicCommand = (event: Event) => {
+      const cmd = event instanceof CustomEvent ? event.detail?.type : undefined;
+      if (cmd === 'toggle') {
+        const audio = audioRef.current;
+        if (audio && !audio.paused) pause();
+        else void play();
+      } else if (cmd === 'next') {
+        choose(selected.current + 1, true);
+      } else if (cmd === 'open') {
+        onMusicOpen();
+      }
+    };
+    window.addEventListener('music-open', onMusicOpen);
+    window.addEventListener('music-command', onMusicCommand);
+    return () => {
+      window.removeEventListener('music-open', onMusicOpen);
+      window.removeEventListener('music-command', onMusicCommand);
+    };
+  }, []);
+
+  function ensureAnalyser(audio: HTMLAudioElement) {
+    try {
+      if (!audioCtxRef.current) {
+        const AudioCtx = window.AudioContext || (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const source = ctx.createMediaElementSource(audio);
+        const analyser = ctx.createAnalyser();
+        analyser.fftSize = 64;
+        analyser.smoothingTimeConstant = 0.82;
+        source.connect(analyser);
+        analyser.connect(ctx.destination);
+        audioCtxRef.current = ctx;
+        analyserRef.current = analyser;
+      }
+      if (audioCtxRef.current.state === 'suspended') {
+        void audioCtxRef.current.resume();
+      }
+    } catch {
+      /* Audio playback still works without reactive spectrum metering. */
+    }
+  }
+
   async function play() {
     const audio = audioRef.current;
     const nextTrack = tracks[selected.current];
@@ -148,6 +250,7 @@ export default function MusicPlayer({ tracks }: { tracks: MusicTrack[] }) {
     const currentRequest = ++request.current;
     setError('');
     setLoading(true);
+    ensureAnalyser(audio);
     if (audio.dataset.track !== nextTrack.id || audio.error) {
       audio.src = nextTrack.src;
       audio.dataset.track = nextTrack.id;
@@ -209,7 +312,7 @@ export default function MusicPlayer({ tracks }: { tracks: MusicTrack[] }) {
     try { localStorage.setItem(repeatKey, value ? 'one' : 'all'); } catch {}
   }
 
-  return <aside className="music-player" ref={playerRef} aria-label="音乐播放器" data-playing={playing} data-expanded={expanded} data-revealed={revealed}
+  return <aside className="music-player" ref={playerRef} aria-label="音乐播放器" data-playing={playing} data-expanded={expanded} data-revealed={revealed} data-artwork={track?.artwork ?? 'violet'}
     onPointerEnter={event => {
       if (event.pointerType !== 'mouse' || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
       hovered.current = true;
@@ -244,8 +347,17 @@ export default function MusicPlayer({ tracks }: { tracks: MusicTrack[] }) {
       onEnded={() => choose(selected.current + 1, true)}
       onError={() => { if (audioRef.current?.getAttribute('src')) { setError('这首歌暂时无法播放，可重试或换一首'); setLoading(false); setPlaying(false); } }}
     />
-    <button type="button" className="music-record" ref={recordRef} aria-label={expanded ? '收起唱片歌单' : '展开唱片歌单'} aria-controls="music-playlist" aria-expanded={expanded} onClick={() => { revealPlayer(); setExpanded(value => !value); }}>
+    <button type="button" className="music-record" ref={recordRef} data-cursor="SPIN" aria-label={expanded ? '收起唱片歌单' : '展开唱片歌单'} aria-controls="music-playlist" aria-expanded={expanded} onClick={() => { revealPlayer(); setExpanded(value => !value); }}>
+      <span className="music-acoustic-ring" aria-hidden="true" />
       <span className="music-record-grooves" aria-hidden="true"><span className="music-cover"><Cover track={track} /></span></span>
+      <span className="music-tonearm" aria-hidden="true">
+        <svg viewBox="0 0 38 56" fill="none">
+          <circle cx="26" cy="9" r="4.2" className="tonearm-pivot" />
+          <circle cx="26" cy="9" r="1.4" className="tonearm-pin" />
+          <path d="M26 13 L23 35 L14.5 46.5" className="tonearm-rod" />
+          <rect x="10.2" y="45.2" width="5.4" height="8.2" rx="1.2" transform="rotate(24 13 49)" className="tonearm-head" />
+        </svg>
+      </span>
     </button>
     <div className="music-sleeve" inert={!revealed} aria-hidden={!revealed}>
     <div className="music-panel" id="music-playlist" ref={panelRef} hidden inert={!expanded} aria-hidden={!expanded}>
@@ -256,7 +368,7 @@ export default function MusicPlayer({ tracks }: { tracks: MusicTrack[] }) {
           {tracks.map((song, songIndex) => <li key={song.id}>
             <button type="button" className="music-track" aria-label={`${songIndex === index && (playing || loading) ? '暂停' : '播放'} ${song.title}`} aria-current={songIndex === index ? 'true' : undefined} onClick={() => songIndex === index && (playing || loading) ? pause() : choose(songIndex, true)}>
               <span className="music-track-number">{songIndex === index && playing ? <span className="music-equalizer" aria-hidden="true"><i /><i /><i /></span> : String(songIndex + 1).padStart(2, '0')}</span>
-              <span className="music-track-copy"><strong>{song.title}</strong>{song.artist && <span>{song.artist}</span>}</span>
+              <span className="music-track-copy"><strong>{song.title}</strong>{(song.artist || song.note) && <span>{song.artist ?? song.note}</span>}</span>
               {song.duration && <span className="music-track-duration">{formatTime(song.duration)}</span>}
               <Icon name={songIndex === index && playing ? 'pause' : 'play'} />
             </button>

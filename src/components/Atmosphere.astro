@@ -1,5 +1,4 @@
 <div class="wallpaper-layer" aria-hidden="true" transition:persist="wallpaper">
-  <div class="wallpaper-scene wallpaper-dusk"></div>
   <div class="wallpaper-scene wallpaper-ink"></div>
   <div class="wallpaper-scene wallpaper-glow-light"></div>
   <div class="wallpaper-scene wallpaper-glow-dark"></div>
@@ -10,23 +9,107 @@
   const canvas = document.querySelector<HTMLCanvasElement>('.sakura-canvas')!;
   const context = canvas.getContext('2d');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  type Petal = { x: number; y: number; size: number; speed: number; drift: number; phase: number; angle: number; alpha: number };
-  let petals: Petal[] = [];
+  type Kind = 'petal' | 'mote' | 'ink';
+  type Particle = {
+    x: number; y: number; size: number; speed: number; drift: number;
+    phase: number; angle: number; alpha: number; kind: Kind; tint: number;
+  };
+  let particles: Particle[] = [];
+  let burstPetals: Particle[] = [];
+  let burstUntil = 0;
   let width = 0, height = 0, frame = 0, lastTime = 0;
+  let windX = 0, windY = 0, lastPtrX = 0, lastPtrY = 0, hasPtr = false;
   let hero = document.querySelector<HTMLElement>('.stage-hero');
   let heroVisible = !!hero;
   let heroObserver: IntersectionObserver | undefined;
   let dark = document.documentElement.dataset.theme === 'dark';
-  const random = (min: number, max: number) => min + Math.random() * (max - min);
-  const enabled = () => !!hero && heroVisible && document.documentElement.dataset.sakura === 'on' && !reducedMotion.matches && !document.hidden;
+  let wallpaper = document.documentElement.dataset.wallpaper ?? 'dusk';
 
-  function makePetal(initial = false): Petal {
+  const random = (min: number, max: number) => min + Math.random() * (max - min);
+  const ambientActive = () => !!hero && heroVisible && document.documentElement.dataset.sakura === 'on' && !reducedMotion.matches && !document.hidden;
+  const burstActive = () => !reducedMotion.matches && !document.hidden && (burstPetals.length > 0 || performance.now() < burstUntil);
+  const enabled = () => ambientActive() || burstActive();
+
+  function makeAmbient(initial = false): Particle {
+    const mobile = width < 760;
+    if (wallpaper === 'dusk') {
+      const isMote = Math.random() < 0.72;
+      if (isMote) {
+        return {
+          x: random(width * 0.04, width * 0.96),
+          y: initial ? random(80, height * 0.92) : height * 0.94,
+          size: random(1.4, 3.2),
+          speed: -random(6, 15),
+          drift: random(-4, 6),
+          phase: random(0, Math.PI * 2),
+          angle: 0,
+          alpha: random(0.18, 0.48),
+          kind: 'mote',
+          tint: Math.random(),
+        };
+      }
+      return {
+        x: Math.random() < 0.5 ? random(6, mobile ? 18 : 42) : random(width - (mobile ? 18 : 42), width - 6),
+        y: initial ? random(0, height) : -12,
+        size: random(3, 5.2),
+        speed: random(10, 18),
+        drift: random(-0.3, 0.35),
+        phase: random(0, Math.PI * 2),
+        angle: random(-0.7, 0.7),
+        alpha: random(0.22, 0.4),
+        kind: 'petal',
+        tint: 0,
+      };
+    }
+    if (wallpaper === 'ink') {
+      return {
+        x: random(width * 0.02, width * 0.98),
+        y: initial ? random(76, height * 0.9) : -10,
+        size: random(2.4, 4.8),
+        speed: random(8, 16),
+        drift: random(-6, -1.5),
+        phase: random(0, Math.PI * 2),
+        angle: random(-0.8, 0.8),
+        alpha: random(0.16, 0.36),
+        kind: 'ink',
+        tint: Math.random(),
+      };
+    }
     return {
-      x: Math.random() < .5 ? random(4, width < 760 ? 12 : 28) : random(width - (width < 760 ? 12 : 28), width - 4),
+      x: Math.random() < 0.5 ? random(4, mobile ? 14 : 34) : random(width - (mobile ? 14 : 34), width - 4),
       y: initial ? random(0, height) : -10,
-      size: random(3, 6), speed: random(10, 19), drift: random(-.25, .25),
-      phase: random(0, Math.PI * 2), angle: random(-0.7, 0.7), alpha: random(0.25, 0.45),
+      size: random(3, 6),
+      speed: random(10, 19),
+      drift: random(-0.3, 0.3),
+      phase: random(0, Math.PI * 2),
+      angle: random(-0.7, 0.7),
+      alpha: random(0.25, 0.46),
+      kind: 'petal',
+      tint: 0,
     };
+  }
+
+  function makeBurstPetal(): Particle {
+    return {
+      x: random(-width * 0.15, width * 1.05),
+      y: random(-height * 0.45, -10),
+      size: random(4.2, 8.2),
+      speed: random(56, 118),
+      drift: random(18, 46),
+      phase: random(0, Math.PI * 2),
+      angle: random(-1.2, 1.2),
+      alpha: random(0.42, 0.82),
+      kind: 'petal',
+      tint: Math.random(),
+    };
+  }
+
+  function rebuildAmbient() {
+    const mobile = width < 760;
+    const count = wallpaper === 'dusk' ? (mobile ? 7 : 14)
+      : wallpaper === 'ink' ? (mobile ? 5 : 9)
+      : (mobile ? 4 : 7);
+    particles = Array.from({ length: count }, () => makeAmbient(true));
   }
 
   function resize() {
@@ -36,55 +119,132 @@
     canvas.width = Math.round(width * ratio);
     canvas.height = Math.round(height * ratio);
     context?.setTransform(ratio, 0, 0, ratio, 0, 0);
-    petals = Array.from({ length: width < 760 ? 3 : 5 }, () => makePetal(true));
+    rebuildAmbient();
+  }
+
+  function drawPetal(p: Particle, alphaScale = 1) {
+    context!.save();
+    context!.translate(p.x, p.y);
+    context!.rotate(p.angle + Math.sin(p.phase) * 0.45);
+    context!.scale(p.size, p.size * (0.62 + Math.abs(Math.sin(p.phase)) * 0.38));
+    context!.globalAlpha = p.alpha * alphaScale;
+    if (p.kind === 'ink') {
+      context!.fillStyle = dark ? (p.tint > 0.5 ? '#e4e8f2' : '#9ca7be') : (p.tint > 0.5 ? '#2c364c' : '#6e7a90');
+    } else {
+      context!.fillStyle = dark ? (p.tint > 0.55 ? '#f7bed5' : '#f4acc9') : (p.tint > 0.55 ? '#e4a3be' : '#d68fae');
+    }
+    context!.beginPath();
+    context!.moveTo(0, -0.9);
+    context!.bezierCurveTo(-1.15, -0.7, -0.9, 0.5, 0, 1);
+    context!.bezierCurveTo(0.9, 0.5, 1.15, -0.7, 0.3, -0.95);
+    context!.lineTo(0.12, -0.55);
+    context!.closePath();
+    context!.fill();
+    context!.restore();
+  }
+
+  function drawMote(p: Particle) {
+    const twinkle = 0.65 + 0.35 * Math.sin(p.phase * 1.4);
+    context!.save();
+    context!.globalAlpha = p.alpha * twinkle;
+    const sky = document.documentElement.dataset.sky;
+    const color = sky === 'dawn'
+      ? (p.tint > 0.45 ? '248, 198, 206' : '180, 224, 240')
+      : sky === 'day'
+        ? (p.tint > 0.45 ? '255, 244, 214' : '168, 214, 250')
+        : sky === 'night'
+          ? (p.tint > 0.45 ? '210, 226, 255' : '166, 186, 244')
+          : dark
+            ? (p.tint > 0.45 ? '248, 212, 166' : '176, 206, 255')
+            : (p.tint > 0.45 ? '218, 152, 118' : '118, 146, 198');
+    const grad = context!.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.size * 2.6);
+    grad.addColorStop(0, `rgba(${color}, 0.95)`);
+    grad.addColorStop(0.45, `rgba(${color}, 0.35)`);
+    grad.addColorStop(1, `rgba(${color}, 0)`);
+    context!.fillStyle = grad;
+    context!.beginPath();
+    context!.arc(p.x, p.y, p.size * 2.6, 0, Math.PI * 2);
+    context!.fill();
+    context!.restore();
   }
 
   function draw(time: number) {
     frame = 0;
-    if (!context || !enabled()) return;
+    if (!context || !enabled()) {
+      delete canvas.dataset.burst;
+      return;
+    }
     if (!lastTime) lastTime = time;
     const elapsed = time - lastTime;
-    if (elapsed >= 1000 / 20) {
+    const targetFps = burstPetals.length > 0 ? 36 : 24;
+    if (elapsed >= 1000 / targetFps) {
       const delta = Math.min(elapsed / 1000, 0.06);
       lastTime = time;
+      windX *= Math.pow(0.18, delta);
+      windY *= Math.pow(0.18, delta);
       context.clearRect(0, 0, width, height);
-      const bounds = hero!.getBoundingClientRect();
-      const clipTop = Math.max(76, bounds.top);
-      const clipBottom = Math.min(height, bounds.bottom - 86);
-      context.save();
-      context.beginPath();
-      context.rect(0, clipTop, width, Math.max(0, clipBottom - clipTop));
-      context.clip();
-      for (let i = 0; i < petals.length; i++) {
-        let petal = petals[i]!;
-        petal.y += petal.speed * delta;
-        petal.phase += delta * 0.45;
-        petal.x += (petal.drift + Math.sin(petal.phase) * .5) * delta;
-        if (petal.y > height + 30 || petal.x < -45 || petal.x > width + 45) {
-          petal = petals[i] = makePetal();
-        }
+
+      if (ambientActive() && hero) {
+        const bounds = hero.getBoundingClientRect();
+        const clipTop = Math.max(76, bounds.top);
+        const clipBottom = Math.min(height, bounds.bottom - 56);
         context.save();
-        context.translate(petal.x, petal.y);
-        context.rotate(petal.angle + Math.sin(petal.phase) * 0.45);
-        context.scale(petal.size, petal.size * (0.65 + Math.abs(Math.sin(petal.phase)) * 0.35));
-        context.globalAlpha = petal.alpha;
-        context.fillStyle = dark ? '#f4acc9' : '#d99bb5';
         context.beginPath();
-        context.moveTo(0, -0.9);
-        context.bezierCurveTo(-1.15, -0.7, -0.9, 0.5, 0, 1);
-        context.bezierCurveTo(0.9, 0.5, 1.15, -0.7, 0.3, -0.95);
-        context.lineTo(0.12, -0.55);
-        context.closePath();
-        context.fill();
+        context.rect(0, clipTop, width, Math.max(0, clipBottom - clipTop));
+        context.clip();
+        for (let i = 0; i < particles.length; i++) {
+          let p = particles[i]!;
+          p.phase += delta * (p.kind === 'mote' ? 0.9 : 0.55);
+          p.y += (p.speed + windY * 0.25) * delta;
+          p.x += (p.drift + Math.sin(p.phase) * 4.5 + windX * 0.38) * delta;
+          if (p.kind === 'mote') {
+            if (p.y < 60 || p.x < -30 || p.x > width + 30) p = particles[i] = makeAmbient(false);
+            drawMote(p);
+          } else {
+            if (p.y > height + 30 || p.x < -45 || p.x > width + 45) p = particles[i] = makeAmbient(false);
+            drawPetal(p);
+          }
+        }
         context.restore();
       }
-      context.restore();
+
+      if (burstPetals.length > 0) {
+        const remaining = burstUntil - performance.now();
+        const alphaScale = remaining < 1200 ? Math.max(0, remaining / 1200) : 1;
+        for (let i = burstPetals.length - 1; i >= 0; i--) {
+          const p = burstPetals[i]!;
+          p.phase += delta * 1.4;
+          p.y += p.speed * delta;
+          p.x += (p.drift + Math.sin(p.phase) * 28 + windX * 0.65) * delta;
+          p.angle += delta * 0.5;
+          drawPetal(p, alphaScale);
+          if (p.y > height + 36 || p.x > width + 60 || alphaScale <= 0.01) {
+            if (remaining > 1800) {
+              burstPetals[i] = makeBurstPetal();
+            } else {
+              burstPetals.splice(i, 1);
+            }
+          }
+        }
+        if (burstPetals.length === 0) {
+          delete canvas.dataset.burst;
+        }
+      }
     }
-    frame = requestAnimationFrame(draw);
+    if (enabled()) frame = requestAnimationFrame(draw);
+    else {
+      delete canvas.dataset.burst;
+      context.clearRect(0, 0, width, height);
+    }
   }
 
   function sync() {
     dark = document.documentElement.dataset.theme === 'dark';
+    const nextWallpaper = document.documentElement.dataset.wallpaper ?? 'dusk';
+    if (nextWallpaper !== wallpaper) {
+      wallpaper = nextWallpaper;
+      if (width) rebuildAmbient();
+    }
     if (frame) cancelAnimationFrame(frame);
     frame = 0;
     lastTime = 0;
@@ -92,11 +252,36 @@
       if (!width) resize();
       frame = requestAnimationFrame(draw);
     } else {
+      delete canvas.dataset.burst;
       context?.clearRect(0, 0, width, height);
     }
   }
 
+  window.addEventListener('sakura-burst', () => {
+    if (reducedMotion.matches) return;
+    if (!width) resize();
+    burstUntil = performance.now() + 6200;
+    const count = width < 760 ? 28 : 48;
+    burstPetals = Array.from({ length: count }, () => makeBurstPetal());
+    canvas.dataset.burst = 'on';
+    sync();
+  });
+
+  window.addEventListener('pointermove', event => {
+    if (event.pointerType === 'touch' || reducedMotion.matches || !enabled()) return;
+    if (hasPtr) {
+      const dx = Math.max(-45, Math.min(45, event.clientX - lastPtrX));
+      const dy = Math.max(-35, Math.min(35, event.clientY - lastPtrY));
+      windX = Math.max(-75, Math.min(75, windX + dx * 0.6));
+      windY = Math.max(-45, Math.min(45, windY + dy * 0.4));
+    }
+    lastPtrX = event.clientX;
+    lastPtrY = event.clientY;
+    hasPtr = true;
+  }, { passive: true });
+
   window.addEventListener('appearancechange', sync);
+  window.addEventListener('skychange', sync);
   function observeHero() {
     heroObserver?.disconnect();
     hero = document.querySelector<HTMLElement>('.stage-hero');

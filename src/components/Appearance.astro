@@ -1,7 +1,7 @@
 ---
 const modes = [
-  { value: 'light', label: '浅色', path: 'M12 3v2m0 14v2M3 12h2m14 0h2M5.6 5.6 7 7m10 10 1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z' },
-  { value: 'dark', label: '深色', path: 'M20.5 13a8.5 8.5 0 0 1-9.5-9.5A8.5 8.5 0 1 0 20.5 13Z' },
+  { value: 'dark', label: '暗室', path: 'M20.5 13a8.5 8.5 0 0 1-9.5-9.5A8.5 8.5 0 1 0 20.5 13Z' },
+  { value: 'light', label: '宣纸', path: 'M12 3v2m0 14v2M3 12h2m14 0h2M5.6 5.6 7 7m10 10 1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z' },
   { value: 'system', label: '系统', path: 'M4 4h16v12H4zM8 20h8m-4-4v4' },
 ] as const;
 const accents = [
@@ -13,8 +13,8 @@ const accents = [
 ---
 <details class="appearance" id="appearance" transition:persist="appearance">
   <summary class="appearance-toggle" aria-label="外观设置" aria-controls="appearance-panel" title="外观设置">
-    <svg class="theme-sun" viewBox="0 0 24 24" aria-hidden="true"><path d={modes[0].path} /></svg>
-    <svg class="theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d={modes[1].path} /></svg>
+    <svg class="theme-sun" viewBox="0 0 24 24" aria-hidden="true"><path d={modes[1].path} /></svg>
+    <svg class="theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d={modes[0].path} /></svg>
     <span class="appearance-dot" aria-hidden="true"></span>
   </summary>
   <div class="appearance-panel" id="appearance-panel">
@@ -58,12 +58,7 @@ const accents = [
       <legend>壁纸</legend>
       <div class="wallpaper-options">
         <label class="wallpaper-option">
-          <input type="radio" name="wallpaper" value="dusk" checked />
-          <span class="wallpaper-sample wallpaper-sample-dusk" aria-hidden="true"></span>
-          <span>暮色天空</span>
-        </label>
-        <label class="wallpaper-option">
-          <input type="radio" name="wallpaper" value="ink" />
+          <input type="radio" name="wallpaper" value="ink" checked />
           <span class="wallpaper-sample wallpaper-sample-ink" aria-hidden="true"></span>
           <span>黑白插画</span>
         </label>
@@ -75,7 +70,7 @@ const accents = [
         <label class="wallpaper-option">
           <input type="radio" name="wallpaper" value="none" />
           <span class="wallpaper-sample wallpaper-sample-none" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 18 18 6" /></svg></span>
-          <span>关闭壁纸</span>
+          <span>纯色暗室</span>
         </label>
       </div>
     </fieldset>
@@ -91,6 +86,11 @@ const accents = [
     <label class="sakura-option mascot-option">
       <span class="sakura-option-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4 4 8v7a8 8 0 0 0 16 0V8l-3-4-3 3h-4L7 4ZM8 12h.01M16 12h.01M10 16q2 2 4 0" /></svg>看板娘</span>
       <input type="checkbox" name="mascot" role="switch" />
+      <span class="setting-switch" aria-hidden="true"></span>
+    </label>
+    <label class="sakura-option sound-option">
+      <span class="sakura-option-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5ZM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" /></svg>交互微声效</span>
+      <input type="checkbox" name="sound" role="switch" />
       <span class="setting-switch" aria-hidden="true"></span>
     </label>
     </section>
@@ -167,51 +167,156 @@ const accents = [
   const wallpaperKey = 'buluku-wallpaper';
   const sakuraKey = 'buluku-sakura';
   const mascotKey = 'buluku-mascot';
+  const soundKey = 'buluku-sound';
   const validMode = (value: string | null | undefined) => ['light', 'dark', 'system'].includes(value ?? '') ? value! : 'system';
   const validAccent = (value: string | null | undefined) => ['blue', 'green', 'purple', 'pink'].includes(value ?? '') ? value! : 'blue';
-  const validWallpaper = (value: string | null | undefined) => ['dusk', 'ink', 'glow', 'none'].includes(value ?? '') ? value! : 'dusk';
+  const validWallpaper = (value: string | null | undefined) => ['ink', 'glow', 'none'].includes(value ?? '') ? value! : 'ink';
   let mode = validMode(root.dataset.mode);
   let accent = validAccent(root.dataset.accent);
   let wallpaper = validWallpaper(root.dataset.wallpaper);
   let sakura = root.dataset.sakura === 'on';
   let mascot = root.dataset.mascot === 'on';
+  let sound = root.dataset.sound === 'on';
+  let lastPointer: { x: number; y: number } | null = null;
+  let themeTransitionRunning = false;
+
+  const resolveTheme = (nextMode: string) => nextMode === 'system' ? (system.matches ? 'dark' : 'light') : nextMode;
+  picker.addEventListener('pointerdown', event => {
+    lastPointer = { x: event.clientX, y: event.clientY };
+  });
 
   function apply() {
     root.dataset.mode = mode;
-    root.dataset.theme = mode === 'system' ? (system.matches ? 'dark' : 'light') : mode;
+    root.dataset.theme = resolveTheme(mode);
     root.dataset.accent = accent;
     root.dataset.wallpaper = wallpaper;
     root.dataset.sakura = sakura ? 'on' : 'off';
     root.dataset.mascot = mascot ? 'on' : 'off';
+    root.dataset.sound = sound ? 'on' : 'off';
     picker.querySelectorAll<HTMLInputElement>('input').forEach(input => {
       if (input.name === 'color-mode') input.checked = input.value === mode;
       if (input.name === 'accent') input.checked = input.value === accent;
       if (input.name === 'wallpaper') input.checked = input.value === wallpaper;
       if (input.name === 'mascot') input.checked = mascot;
+      if (input.name === 'sound') input.checked = sound;
       if (input.name === 'sakura') {
         input.checked = sakura && !reducedMotion.matches;
         input.disabled = reducedMotion.matches;
       }
     });
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', root.dataset.theme === 'dark' ? '#111827' : '#f5efe7');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', root.dataset.theme === 'dark' ? '#07080b' : '#f2ede4');
     window.dispatchEvent(new Event('appearancechange'));
   }
+
+  function applyWithCircularReveal(originEl: HTMLElement | null) {
+    const startVT = (document as Document & {
+      startViewTransition?: (callback: () => void) => { ready: Promise<void>; finished: Promise<void> };
+    }).startViewTransition;
+    if (
+      typeof startVT !== 'function' ||
+      reducedMotion.matches ||
+      themeTransitionRunning ||
+      root.hasAttribute('data-route-moving')
+    ) {
+      apply();
+      return;
+    }
+    const anchor = originEl?.closest('label') ?? toggle;
+    const rect = anchor.getBoundingClientRect();
+    const x = lastPointer ? lastPointer.x : rect.left + rect.width / 2;
+    const y = lastPointer ? lastPointer.y : rect.top + rect.height / 2;
+    lastPointer = null;
+    const endRadius = Math.hypot(
+      Math.max(x, window.innerWidth - x),
+      Math.max(y, window.innerHeight - y),
+    );
+    themeTransitionRunning = true;
+    root.dataset.themeTransition = '';
+    const transition = startVT.call(document, () => { apply(); });
+    transition.ready.then(() => {
+      document.documentElement.animate(
+        {
+          clipPath: [
+            `circle(0px at ${x}px ${y}px)`,
+            `circle(${endRadius}px at ${x}px ${y}px)`,
+          ],
+        },
+        {
+          duration: 620,
+          easing: 'cubic-bezier(.22, 1, .36, 1)',
+          pseudoElement: '::view-transition-new(root)',
+        },
+      );
+    }).catch(() => {});
+    transition.finished.finally(() => {
+      delete root.dataset.themeTransition;
+      themeTransitionRunning = false;
+    });
+  }
+
   picker.addEventListener('change', event => {
     const input = event.target;
     if (!(input instanceof HTMLInputElement)) return;
+    const previousTheme = root.dataset.theme;
     if (input.name === 'color-mode') mode = validMode(input.value);
-    if (input.name === 'accent') accent = validAccent(input.value);
+    if (input.name === 'accent') {
+      accent = validAccent(input.value);
+      root.style.removeProperty('--accent');
+      root.style.removeProperty('--accent-rgb');
+      root.style.removeProperty('--on-accent');
+      delete root.dataset.customAccent;
+      try { sessionStorage.removeItem('buluku-custom-accent'); } catch {}
+    }
     if (input.name === 'wallpaper') wallpaper = validWallpaper(input.value);
     if (input.name === 'sakura') sakura = input.checked;
     if (input.name === 'mascot') mascot = input.checked;
-    apply();
+    if (input.name === 'sound') {
+      sound = input.checked;
+      if (sound) window.dispatchEvent(new CustomEvent('tactile', { detail: { kind: 'toggle', force: true } }));
+    }
+    const nextTheme = resolveTheme(mode);
+    if (input.name === 'color-mode' && nextTheme !== previousTheme) {
+      applyWithCircularReveal(input);
+    } else {
+      lastPointer = null;
+      apply();
+    }
+    savePrefs();
+  });
+  function savePrefs() {
     try {
       localStorage.setItem(modeKey, mode);
       localStorage.setItem(accentKey, accent);
       localStorage.setItem(wallpaperKey, wallpaper);
       localStorage.setItem(sakuraKey, sakura ? 'on' : 'off');
       localStorage.setItem(mascotKey, mascot ? 'on' : 'off');
+      localStorage.setItem(soundKey, sound ? 'on' : 'off');
     } catch { /* The controls still work when browser storage is unavailable. */ }
+  }
+  window.addEventListener('appearance-command', event => {
+    if (!(event instanceof CustomEvent) || !event.detail) return;
+    const cmd = event.detail as { type?: string; value?: string; anchor?: HTMLElement | null };
+    const previousTheme = root.dataset.theme;
+    if (cmd.type === 'toggle-theme') {
+      mode = previousTheme === 'dark' ? 'light' : 'dark';
+      applyWithCircularReveal(cmd.anchor ?? toggle);
+    } else if (cmd.type === 'wallpaper' && cmd.value) {
+      wallpaper = validWallpaper(cmd.value);
+      apply();
+    } else if (cmd.type === 'toggle-sakura') {
+      sakura = !sakura;
+      apply();
+    } else if (cmd.type === 'toggle-mascot') {
+      mascot = !mascot;
+      apply();
+    } else if (cmd.type === 'toggle-sound') {
+      sound = !sound;
+      apply();
+      if (sound) window.dispatchEvent(new CustomEvent('tactile', { detail: { kind: 'toggle', force: true } }));
+    } else {
+      return;
+    }
+    savePrefs();
   });
   system.addEventListener('change', () => { if (mode === 'system') apply(); });
   reducedMotion.addEventListener('change', () => { pageAnimation?.cancel(); apply(); });
